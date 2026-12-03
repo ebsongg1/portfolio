@@ -39,8 +39,13 @@
   ],
   "links": {
     "github": "https://github.com/KooHoo-Dev/3rd-xr-project-ebsongg1",
-    "video": "",
-    "extra": []
+    "video": "https://youtu.be/9qla6r-A-T0",
+    "extra": [
+      {
+        "label": "쇼츠",
+        "url": "https://youtube.com/shorts/xYj5ariYTfM"
+      }
+    ]
   },
   "intent": {
     "text": "고양이가 화면 속 가상 공간이 아니라 현실 책상의 크기와 가장자리를 알고 그 위를 돌아다니고, 내가 손으로 건네는 먹이와 손길에 반응하게 하는 것이 핵심이었습니다.",
