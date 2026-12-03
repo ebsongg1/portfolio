@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 2,
+  "id": "4-here-kitty",
+  "doc": "기술문서.md",
+  "title": "Here, Kitty!",
+  "tagline": "현실 책상 위를 돌아다니는 아기 고양이를 돌봐서 어른으로 키우는 MR 펫 육성 앱",
+  "cover": "images/cover.png",
+  "team": {
+    "type": "solo",
+    "size": "1인",
+    "role": "기획, Unity 개발"
+  },
+  "meta": [
+    {
+      "label": "장르",
+      "value": "MR 펫 육성"
+    },
+    {
+      "label": "기간",
+      "value": "5일 (2026.11.16 ~ 2026.11.20)"
+    },
+    {
+      "label": "인원",
+      "value": "1인 (개인 프로젝트)"
+    },
+    {
+      "label": "환경",
+      "value": "Unity 6000.3.15f1 · URP · C# · AR Foundation · Meta OpenXR · XR Interaction Toolkit"
+    }
+  ],
+  "tags": [
+    "Unity 6.3",
+    "C#",
+    "AR Foundation",
+    "Meta Quest",
+    "평면 인식",
+    "앵커",
+    "XRI 잡기 · 소켓"
+  ],
+  "links": {
+    "github": "https://github.com/KooHoo-Dev/3rd-xr-project-ebsongg1",
+    "video": "",
+    "extra": []
+  },
+  "intent": {
+    "text": "고양이가 화면 속 가상 공간이 아니라 현실 책상의 크기와 가장자리를 알고 그 위를 돌아다니고, 내가 손으로 건네는 먹이와 손길에 반응하게 하는 것이 핵심이었습니다.",
+    "verbatim": true
+  },
+  "highlights": [
+    {
+      "title": "책상을 가리켜 고양이 집 놓기",
+      "what": "컨트롤러로 책상을 가리키면 미리보기 원이 뜨고, 트리거를 누르면 고양이 집 · 고양이 · 밥그릇 · 먹이 상자 · 방석이 함께 놓입니다.",
+      "how": "`CatHousePlacer`가 매 프레임 레이를 쏴서, 책상(`Table`)으로 분류된 평면이 있으면 책상에만 놓게 하고, 트리거를 누르면 그 평면에 앵커를 붙여 그 아래에 집과 고양이를 만듭니다.",
+      "why": "레이가 평면에 맞았는지 충돌체 대신 평면 데이터(테두리 다각형)로 직접 계산해, 충돌체 방향이나 메시가 만들어지는 시점에 영향을 받지 않고 에디터와 Quest에서 똑같이 동작하게 했습니다.",
+      "section": "3.1 책상을 가리켜 고양이 집 놓기",
+      "image": {
+        "src": "images/place.gif",
+        "w": 480,
+        "h": 270,
+        "caption": "책상 평면(노란색)을 가리켜 빨간 원 자리에 고양이 집을 놓는 장면"
+      }
+    },
+    {
+      "title": "상태값과 성장 게이지",
+      "what": "배고픔 · 기분 · 졸림 상태값이 시간에 따라 변하고, 성장 게이지가 차면 다음 단계로 자랍니다.",
+      "how": "게이지는 배고프지 않고 기분이 나쁘지 않은 동안 시간에 따라 오르고, 필요할 때 돌봐 주면(배고플 때 먹이, 기분이 꽉 차 있지 않을 때 쓰다듬기 등) 보너스로 조금 더 오릅니다.",
+      "why": "보너스를 \"필요할 때\"로 제한해 연타해도 빨라지지 않게 하고, 고양이 상태를 보고 알맞게 돌보는 것이 성장으로 이어지도록 했습니다.",
+      "section": "4.1 상태값과 성장 게이지",
+      "image": null
+    },
+    {
+      "title": "자랄 때마다 늘어나는 행동",
+      "what": "아기 → 어린이 → 어른으로 자랄 때마다 몸이 커지고 할 수 있는 행동이 늘어납니다.",
+      "how": "게이지가 차도 고양이가 자거나 먹는 중이면 끝날 때까지 기다렸다가, 몸이 커지면서 기뻐하는 동작과 반짝이 · 축하 문구가 나옵니다.",
+      "why": "모델은 하나뿐이라, 단계마다 크기를 키우고 할 수 있는 행동이 늘어나게 해서 성장을 보여 줬습니다.",
+      "section": "4.2 자랄 때마다 늘어나는 행동",
+      "image": {
+        "src": "images/growth.gif",
+        "w": 480,
+        "h": 270,
+        "caption": "성장 게이지가 차서 \"쑥쑥! 고양이가 어린이가 됐어요\" 문구와 함께 커지는 장면"
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": "헤드셋을 벗었다 쓰면 고양이가 멈칫만 반복하는 문제",
+      "problem": "헤드셋을 벗었다 쓰는 등으로 Quest가 공간 위치를 다시 맞추면, 고양이가 제자리에서 멈칫만 반복하며 움직이지 않았습니다.",
+      "cause": "고양이가 가장자리를 판단할 때 실시간 평면을 보고 있어서, 평면과 고양이 집 앵커가 어긋나면 \"사방이 다 책상 밖\"이 되어 어느 방향으로도 걸을 수 없었습니다.",
+      "solution": "고양이 집을 놓는 순간 책상 테두리 모양을 집 앵커 기준 좌표로 복사해 두고, 그 뒤로는 복사본으로만 판정하도록 바꿨습니다. 영역 밖에 서 있으면 집 앞으로 걸어 돌아오게 했습니다.",
+      "result": "복사본은 집과 함께 움직이므로 고양이 · 집 · 걸어 다닐 영역이 항상 같이 맞습니다.",
+      "lesson": "MR에서 현실 공간 정보(평면)는 계속 바뀔 수 있는 값이라, 한 번 정한 기준(앵커)에 맞춰 필요한 정보를 묶어 두면 공간이 흔들려도 서로 어긋나지 않습니다.",
+      "section": "헤드셋을 벗었다 쓰면 고양이가 멈칫만 반복하는 문제"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "images/place.gif",
+      "w": 480,
+      "h": 270,
+      "caption": "책상 평면을 가리켜 고양이 집을 놓는 장면"
+    },
+    {
+      "src": "images/growth.gif",
+      "w": 480,
+      "h": 270,
+      "caption": "어린이로 자라는 장면"
+    },
+    {
+      "src": "images/snack.gif",
+      "w": 480,
+      "h": 270,
+      "caption": "바닥에 숨긴 간식을 찾아 가져다주는 장면"
+    },
+    {
+      "src": "images/ending.gif",
+      "w": 480,
+      "h": 270,
+      "caption": "탐험가 차림으로 인사하고 떠나는 엔딩"
+    },
+    {
+      "src": "images/result.png",
+      "w": 1280,
+      "h": 720,
+      "caption": "결과 화면 — 돌본 시간 · 먹인 횟수 · 쓰다듬은 횟수"
+    },
+    {
+      "src": "images/start.png",
+      "w": 1280,
+      "h": 720,
+      "caption": "시작 화면 — 앱 이름과 사용법, 시작 버튼"
+    }
+  ],
+  "retro": {
+    "achieved": [
+      "기능을 필수 / 목표 / 여유로 나눠 두고 필수부터 끝까지 완성한 덕분에, 짧은 일정 안에 처음부터 엔딩까지 이어지는 앱을 만들 수 있었습니다.",
+      "효과음, 안내 화살표, 팝 효과 같은 작은 연출이 들어가자 같은 기능도 훨씬 살아 있는 느낌이 들었습니다."
+    ],
+    "regrets": [
+      "에디터 시뮬레이터에서 잘 되던 것도 헤드셋에서는 거리감 · 손 위치 · 공간 크기가 달랐습니다."
+    ],
+    "plans": [
+      "실기기에서 자주 테스트하기"
+    ],
+    "section": "6. 회고"
+  },
+  "deck": {
+    "chapters": [
+      {
+        "key": "overview",
+        "title": "프로젝트 개요",
+        "sectionPath": [
+          "1. 프로젝트 개요"
+        ]
+      },
+      {
+        "key": "plan",
+        "title": "기획",
+        "sectionPath": [
+          "2. 기획"
+        ]
+      },
+      {
+        "key": "table",
+        "title": "핵심 기능 : 책상 인식",
+        "sectionPath": [
+          "3. 핵심 기능 : 책상 인식"
+        ]
+      },
+      {
+        "key": "growth",
+        "title": "핵심 기능 : 고양이 성장",
+        "sectionPath": [
+          "4. 핵심 기능 : 고양이 성장"
+        ]
+      },
+      {
+        "key": "trouble",
+        "title": "만들며 생긴 문제",
+        "sectionPath": [
+          "5. 만들며 생긴 문제"
+        ]
+      }
+    ],
+    "slides": [
+      {
+        "key": "intro",
+        "chapter": "overview",
+        "layout": "overview",
+        "tab": "개요",
+        "title": {
+          "text": "1. 프로젝트 개요",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "XR 개인 프로젝트의 주제 중 \"MR 기능을 활용한 MR 앱\" 을 골랐고, 5일 안에 시작 화면부터 엔딩까지 이어지는 앱을 만드는 것이 목표였습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "1. 프로젝트 개요"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/start.png",
+            "w": 1280,
+            "h": 720,
+            "caption": {
+              "text": "시작 화면 — 앱 이름과 사용법, 시작 버튼",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "intent",
+        "chapter": "plan",
+        "layout": "full",
+        "tab": "개요",
+        "title": {
+          "text": "2.1 의도",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "MR이라서 할 수 있는 경험을 만들고 싶었습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "2. 기획",
+          "2.1 의도"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "기능|쓰는 곳"
+          }
+        ]
+      },
+      {
+        "key": "core-loop",
+        "chapter": "plan",
+        "layout": "visual",
+        "tab": "흐름",
+        "title": {
+          "text": "2.2 코어 루프",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "고양이 머리 위 아이콘과 표정으로 지금 무엇이 필요한지 보고 → 알맞게 돌봐 주면 → 성장 게이지가 차서 자라는 흐름이 반복됩니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "2. 기획",
+          "2.2 코어 루프"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "mermaid",
+            "n": 1,
+            "fp": "flowchart LR"
+          }
+        ]
+      },
+      {
+        "key": "care",
+        "chapter": "plan",
+        "layout": "full",
+        "tab": "흐름",
+        "title": {
+          "text": "2.2 코어 루프",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "2. 기획",
+          "2.2 코어 루프"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "행동|조작|고양이 반응"
+          }
+        ]
+      },
+      {
+        "key": "place",
+        "chapter": "table",
+        "layout": "visual",
+        "tab": "결과",
+        "title": {
+          "text": "3.1 책상을 가리켜 고양이 집 놓기",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "컨트롤러로 책상을 가리키면 그 자리에 빨간 원(미리보기)이 뜨고, 트리거를 누르면 고양이 집 · 고양이 · 밥그릇 · 먹이 상자 · 방석이 함께 놓입니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "3. 핵심 기능 : 책상 인식",
+          "3.1 책상을 가리켜 고양이 집 놓기"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "책상(Table)으로 분류된 평면이 하나라도 있으면 책상에만 놓을 수 있습니다.",
+            "verbatim": false
+          },
+          {
+            "label": "",
+            "text": "트리거를 누르면 그 평면에 앵커를 붙이고, 앵커 아래에 집과 고양이를 만듭니다.",
+            "verbatim": false
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/place.gif",
+            "w": 480,
+            "h": 270,
+            "caption": {
+              "text": "책상 평면(노란색)을 가리켜 빨간 원 자리에 고양이 집을 놓는 장면",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "place-code",
+        "chapter": "table",
+        "layout": "code",
+        "tab": "구현",
+        "title": {
+          "text": "3.1 책상을 가리켜 고양이 집 놓기",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "레이가 평면에 맞았는지는 충돌체 대신 평면 데이터로 직접 계산했습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "3. 핵심 기능 : 책상 인식",
+          "3.1 책상을 가리켜 고양이 집 놓기"
+        ],
+        "points": [
+          {
+            "label": "이유",
+            "text": "이렇게 하면 충돌체의 앞면 · 뒷면 방향이나 메시가 만들어지는 시점에 영향을 받지 않아, 에디터와 Quest에서 똑같이 동작합니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "code",
+            "n": 1,
+            "fp": "// CatHousePlacer.TryFindTarget 발췌"
+          }
+        ]
+      },
+      {
+        "key": "wander",
+        "chapter": "table",
+        "layout": "overview",
+        "tab": "구현",
+        "title": {
+          "text": "3.2 책상 안에서만 돌아다니기",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "그래서 책상에서 떨어지지 않습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "3. 핵심 기능 : 책상 인식",
+          "3.2 책상 안에서만 돌아다니기"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "고양이(CatWander)는 쉬기 → 목표 정하기 → 걷기를 반복하는데, 한 발 앞이 책상 테두리 밖이면 멈칫(Alert)하고 안쪽으로 돌아섭니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "고양이 집 · 밥그릇 · 먹이 상자 같은 소품도 피해 다닙니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "밥그릇 · 먹이 상자 · 방석도 놓을 때 이 계산으로 책상 안에 들어가는 자리를 골라, 책상이 좁아도 소품이 허공에 놓이지 않게 했습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": []
+      },
+      {
+        "key": "needs",
+        "chapter": "growth",
+        "layout": "full",
+        "tab": "선택",
+        "title": {
+          "text": "4.1 상태값과 성장 게이지",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "보너스를 \"필요할 때\"로 제한한 것은 연타해도 빨라지지 않게 하기 위해서입니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "4. 핵심 기능 : 고양이 성장",
+          "4.1 상태값과 성장 게이지"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "규칙|내용"
+          }
+        ]
+      },
+      {
+        "key": "stages",
+        "chapter": "growth",
+        "layout": "visual",
+        "tab": "결과",
+        "title": {
+          "text": "4.2 자랄 때마다 늘어나는 행동",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "모델은 하나뿐이라, 단계마다 크기를 키우고 할 수 있는 행동이 늘어나게 해서 성장을 보여 줬습니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "4. 핵심 기능 : 고양이 성장",
+          "4.2 자랄 때마다 늘어나는 행동"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/growth.gif",
+            "w": 480,
+            "h": 270,
+            "caption": {
+              "text": "성장 게이지가 차서 \"쑥쑥! 고양이가 어린이가 됐어요\" 문구와 함께 커지는 장면",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "table",
+            "n": 1,
+            "fp": "단계|할 수 있는 행동 (CatBehaviors)"
+          }
+        ]
+      },
+      {
+        "key": "snack",
+        "chapter": "growth",
+        "layout": "visual",
+        "tab": "결과",
+        "title": {
+          "text": "4.3 어른 단계 : 간식 찾기",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "책상(생활 범위)과 바닥(탐색 범위)을 평면 분류로 나눠 쓴 부분입니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "4. 핵심 기능 : 고양이 성장",
+          "4.3 어른 단계 : 간식 찾기"
+        ],
+        "points": [
+          {
+            "label": "",
+            "text": "어른이 된 고양이가 땅을 파면 방 바닥 평면 어딘가에 간식이 숨겨집니다.",
+            "verbatim": true
+          },
+          {
+            "label": "",
+            "text": "플레이어는 반짝이를 따라 실제로 방을 돌아다니며 간식을 찾아, 고양이 바로 앞에 내려놓아 줍니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/snack.gif",
+            "w": 480,
+            "h": 270,
+            "caption": {
+              "text": "고양이가 간식을 숨기고, 바닥에서 반짝이는 생선을 찾아 고양이에게 가져다주는 장면 (2배속)",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "ending",
+        "chapter": "growth",
+        "layout": "screens",
+        "tab": "결과",
+        "title": {
+          "text": "4.4 엔딩",
+          "verbatim": true
+        },
+        "lead": {
+          "text": "어른 게이지까지 다 차면 고양이가 탐험가 차림(모자 · 가방)으로 인사하고 책상 가장자리로 떠납니다.",
+          "verbatim": true
+        },
+        "sectionPath": [
+          "4. 핵심 기능 : 고양이 성장",
+          "4.4 엔딩"
+        ],
+        "points": [],
+        "visuals": [
+          {
+            "kind": "image",
+            "src": "images/ending.gif",
+            "w": 480,
+            "h": 270,
+            "caption": {
+              "text": "탐험가 차림으로 인사하고 떠나는 엔딩 (1.5배속)",
+              "verbatim": true
+            }
+          },
+          {
+            "kind": "image",
+            "src": "images/result.png",
+            "w": 1280,
+            "h": 720,
+            "caption": {
+              "text": "결과 화면 — 돌본 시간 · 먹인 횟수 · 쓰다듬은 횟수",
+              "verbatim": true
+            }
+          }
+        ]
+      },
+      {
+        "key": "relocal",
+        "chapter": "trouble",
+        "layout": "problem",
+        "tab": "문제 해결",
+        "title": {
+          "text": "헤드셋을 벗었다 쓰면 고양이가 멈칫만 반복하는 문제",
+          "verbatim": true
+        },
+        "lead": null,
+        "sectionPath": [
+          "5. 만들며 생긴 문제",
+          "헤드셋을 벗었다 쓰면 고양이가 멈칫만 반복하는 문제"
+        ],
+        "points": [
+          {
+            "label": "문제",
+            "text": "헤드셋을 벗었다 쓰면 고양이가 제자리에서 멈칫만 반복하며 움직이지 않았습니다.",
+            "verbatim": false
+          },
+          {
+            "label": "원인",
+            "text": "가장자리를 실시간 평면으로 판단해, 평면과 집 앵커가 어긋나면 사방이 다 책상 밖이 됨",
+            "verbatim": false
+          },
+          {
+            "label": "해결",
+            "text": "집을 놓는 순간 책상 테두리를 집 앵커 기준 좌표로 복사해 두고, 그 뒤로는 복사본으로만 판정",
+            "verbatim": false
+          },
+          {
+            "label": "결과",
+            "text": "복사본은 집과 함께 움직이므로 고양이 · 집 · 걸어 다닐 영역이 항상 같이 맞습니다.",
+            "verbatim": true
+          }
+        ],
+        "visuals": [
+          {
+            "kind": "code",
+            "n": 1,
+            "fp": "// CatWander.SnapshotArea 발췌 — 집을 놓을 때 한 번"
+          }
+        ]
+      }
+    ]
+  }
+}

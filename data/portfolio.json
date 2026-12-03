@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-12-03",
   "profile": {
     "name": "송은빈",
     "nameEn": "Song Eun Bin",
@@ -28,6 +28,10 @@
         {
           "text": "UI 드래그 · 위치 서버 동기화 · DOTween 연출",
           "project": "2-team-driving"
+        },
+        {
+          "text": "평면 분류 · 레이캐스트 · 앵커로 MR 배치",
+          "project": "4-here-kitty"
         }
       ]
     },
@@ -73,6 +77,7 @@
   "projects": [
     "1-the-last-mage",
     "2-team-driving",
-    "3-arcane-shift"
+    "3-arcane-shift",
+    "4-here-kitty"
   ]
 }
